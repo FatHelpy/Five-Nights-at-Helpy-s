@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FNaH: Ultra Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <style>
+        body { margin: 0; background: #000; color: #fff; font-family: 'Courier New', monospace; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+        #screen { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+        #stars { margin-bottom: 10px; font-size: 24px; }
+        .star { color: #333; transition: color 0.5s; }
+        .star.filled { color: yellow; text-shadow: 0 0 10px gold; }
+        .bear { border-radius: 50% 50% 40% 40%; position: relative; border: 2px solid #000; z-index: 5; }
+        .bear::before, .bear::after { content: ''; position: absolute; border-radius: 50%; border: 2px solid #000; }
+        .body { border-radius: 15px 15px 10px 10px; position: absolute; border: 2px solid #000; z-index: 4; }
+        .helpy { background: #ffccff; width: 45px; height: 45px; } 
+        .helpy::before, .helpy::after { background: #ffccff; width: 15px; height: 15px; top: -4px; }
+        .helpy::before { left: -4px; } .helpy::after { right: -4px; }
+        .helpy .body { background: #ffccff; width: 60px; height: 80px; top: 40px; left: -8px; }
+        .brownie-char { background: #4d2600; width: 25px; height: 25px; } 
+        .brownie-char::before, .brownie-char::after { background: #4d2600; width: 8px; height: 8px; top: -3px; }
+        .brownie-char::before { left: -3px; } .brownie-char::after { right: -3px; }
+        .brownie-char .body { background: #4d2600; width: 32px; height: 40px; top: 22px; left: -4px; }
+        .bonbon { width: 35px; height: 35px; background: #4169E1; border-radius: 40%; position: relative; border: 2px solid #000; z-index: 5; }
+        .bonbon::before, .bonbon::after { content: ''; position: absolute; width: 10px; height: 25px; background: #4169E1; top: -20px; border-radius: 5px; border: 2px solid #000; }
+        .bonbon::before { left: 2px; transform: rotate(-10deg); } 
+        .bonbon::after { right: 2px; transform: rotate(10deg); }
+        .bonbon-body { width: 40px; height: 50px; background: #4169E1; border-radius: 15px; position: absolute; top: 30px; left: -3px; border: 2px solid #000; z-index: 4; }
+        @keyframes shake {
+            0% { transform: translate(2px, 1px) rotate(0deg) scale(4); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg) scale(4.1); }
+            20% { transform: translate(-3px, 0px) rotate(1deg) scale(4); }
+            30% { transform: translate(3px, 2px) rotate(0deg) scale(4.2); }
+            40% { transform: translate(1px, -1px) rotate(1deg) scale(4); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg) scale(4.1); }
+            60% { transform: translate(-3px, 1px) rotate(0deg) scale(4); }
+            70% { transform: translate(3px, 1px) rotate(-1deg) scale(4.2); }
+            80% { transform: translate(-1px, -1px) rotate(1deg) scale(4); }
+            90% { transform: translate(1px, 2px) rotate(0deg) scale(4.1); }
+            100% { transform: translate(1px, -2px) rotate(-1deg) scale(4); }
+        }
+        .scare-active { animation: shake 0.1s infinite; }
+        .mugshot-row { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .mug-wrap { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; transform: scale(0.7); }
+        .fredbear { background: #e6b800; width: 60px; height: 60px; margin: 0 auto; position: relative; border: 3px solid #000; border-radius: 45%; }
+        .fredbear::before, .fredbear::after { content: ''; position: absolute; width: 20px; height: 20px; background: #e6b800; border: 2px solid #000; border-radius: 50%; top: -5px; }
+        .fredbear::before { left: -8px; } .fredbear::after { right: -8px; }
+        .fredbear-body { width: 80px; height: 100px; background: #e6b800; border: 3px solid #000; border-radius: 20px; margin: -10px auto; position: relative; z-index: 4; }
+        .fredbear-hat { position: absolute; width: 30px; height: 20px; background: #4b0082; top: -22px; left: 15px; border: 2px solid #000; }
+        .fredbear-hat::after { content: ''; position: absolute; width: 45px; height: 5px; background: #4b0082; bottom: -4px; left: -8px; border: 2px solid #000; }
+        #perf-text { position: absolute; top: -40px; width: 100%; text-align: center; color: yellow; font-weight: bold; font-size: 14px; text-shadow: 2px 2px #000; pointer-events: none; }
+        .menu-screen, .sub-menu { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: none; flex-direction: column; align-items: flex-start; justify-content: center; padding-left: 8%; z-index: 300; box-sizing: border-box; }
+        #main-menu { display: flex; }
+        .title { font-size: 2.5rem; color: #fff; text-shadow: 3px 3px #ff00ff; margin-bottom: 20px; }
+        .menu-btn { width: 250px; padding: 10px 0; background: transparent; color: #fff; border: none; cursor: pointer; font-family: inherit; font-size: 1.1rem; text-align: left; }
+        #hud { position: fixed; top: 15px; width: 94%; left: 3%; display: flex; justify-content: space-between; z-index: 280; font-size: 1.2rem; }
+        #night-display { position: fixed; bottom: 15px; right: 15px; color: #fff; font-size: 1rem; z-index: 280; opacity: 0.7; }
+        #win-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 2000; display: none; align-items: center; justify-content: center; font-size: 8rem; color: #fff; font-weight: bold; }
+        .version-label { position: absolute; bottom: 10px; right: 10px; font-size: 0.8rem; color: rgba(255,255,255,0.4); pointer-events: none; }
+        #office { width: 220vw; height: 100vh; background: #1a1a1a; position: absolute; left: 0; display: flex; align-items: center; }
+        #flashlight-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: black; pointer-events: none; z-index: 150; display: none; mask-image: radial-gradient(circle 200px at 50% 50%, transparent 70%, black 100%); -webkit-mask-image: radial-gradient(circle 200px at 50% 50%, transparent 70%, black 100%); }
+        #cam-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: none; z-index: 400; border: 10px solid #222; box-sizing: border-box; }
+        #map { position: absolute; bottom: 40px; right: 20px; width: 220px; height: 260px; border: 2px solid #0a0; background: rgba(0,0,0,0.8); z-index: 500; }
+        .map-node { position: absolute; width: 45px; height: 28px; border: 1px solid #0a0; color: #0a0; font-size: 8px; text-align: center; display: flex; align-items: center; justify-content: center; background: black; cursor: pointer; }
+        .map-node.active { background: #0a0; color: #000; }
+        .you-node { position: absolute; width: 50px; height: 20px; border: 1px solid #fff; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.2); pointer-events: none; }
+        #jumpscare-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: none; z-index: 1000; align-items: center; justify-content: center; }
+        #minigame-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #050505; z-index: 3000; display: none; image-rendering: pixelated; border: 5px solid #222; box-sizing: border-box; }
+        .pixel-player { position: absolute; width: 45px; height: 45px; z-index: 3010; }
+        .pixel-kid { position: absolute; width: 35px; height: 45px; background: #ffaa00; border: 2px solid #000; transition: transform 0.2s; }
+        .pixel-item { position: absolute; width: 60px; height: 40px; background: #333; color: #fff; font-size: 10px; border: 2px solid #555; display: flex; align-items: center; justify-content: center; }
+        #mini-hud { position: absolute; top: 20px; width: 100%; text-align: center; color: #fff; font-size: 1.2rem; text-shadow: 2px 2px #f0f; z-index: 3020; }
+        .d-pad { position: absolute; bottom: 30px; left: 30px; display: grid; grid-template-columns: repeat(3, 60px); gap: 10px; z-index: 3050; }
+        .d-btn { width: 60px; height: 60px; background: rgba(255,255,255,0.1); color: white; border: 2px solid #fff; font-size: 24px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+        #choice-box { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); width: 350px; height: 80px; border: 4px solid #fff; display: none; justify-content: space-around; align-items: center; background: #000; z-index: 4000; }
+        .choice-btn { color: #fff; font-size: 1.2rem; cursor: pointer; padding: 10px; text-transform: uppercase; }
+        #spring-container { width: 300px; height: 25px; border: 3px solid #fff; background: #222; margin: 15px auto; position: relative; }
+        #spring-bar { width: 0%; height: 100%; background: #f00; transition: width 0.1s linear; }
+        #spring-label { position: absolute; width: 100%; text-align: center; top: 2px; font-size: 12px; font-weight: bold; color: #fff; text-shadow: 1px 1px #000; }
+        .perf-controls { position: absolute; bottom: 50px; width: 100%; display: flex; justify-content: center; gap: 20px; }
+        .perf-btn { padding: 15px 30px; background: #4b0082; color: #fff; border: 3px solid #fff; font-family: inherit; font-size: 1.2rem; }
+        #save-btn { position: fixed; bottom: 10px; left: 10px; padding: 6px 8px; background: rgba(0,0,0,0.6); border: 1px solid #fff; color: #fff; z-index: 290; font-size: 8px; cursor: pointer; }
+        .hiding-spot { position: absolute; width: 80px; height: 80px; background: #222; border: 4px dashed #555; display: flex; align-items: center; justify-content: center; color: #555; font-size: 10px; }
+    </style>
+</head>
+<body onload="checkSave()">
+<div id="screen">
+    <div id="hud" style="display:none;"><div style="color: #0f0;">POWER: <span id="pwr-val">100</span>%</div><div style="color: #fff;"><span id="time-val">12</span> AM</div></div>
+    <div id="night-display" style="display:none;">NIGHT 1</div>
+    <div id="win-screen">6 AM</div>
+    <div id="minigame-container">
+        <div id="mini-hud">LEVEL</div><div id="mini-stage" style="width:100%; height:100%; position:relative;"></div><div id="choice-box"></div>
+        <div id="n3-ui" style="display:none;">
+             <div id="spring-container"><div id="spring-bar"></div><div id="spring-label">SPRINGLOCK TENSION</div></div>
+             <div class="perf-controls"><button class="perf-btn" onclick="fredPerf('SING')">SING</button><button class="perf-btn" onclick="fredPerf('DANCE')">DANCE</button><button class="perf-btn" onclick="fredPerf('WAVE')">WAVE</button></div>
+        </div>
+        <div class="d-pad" id="standard-controls">
+            <div></div><button class="d-btn" ontouchstart="miniMove('up')" onmousedown="miniMove('up')" ontouchend="stopMove()" onmouseup="stopMove()">↑</button><div></div>
+            <button class="d-btn" ontouchstart="miniMove('left')" onmousedown="miniMove('left')" ontouchend="stopMove()" onmouseup="stopMove()">←</button>
+            <button class="d-btn" ontouchstart="miniMove('down')" onmousedown="miniMove('down')" ontouchend="stopMove()" onmouseup="stopMove()">↓</button>
+            <button class="d-btn" ontouchstart="miniMove('right')" onmousedown="miniMove('right')" ontouchend="stopMove()" onmouseup="stopMove()">→</button>
+        </div>
+    </div>
+    <div id="main-menu" class="menu-screen">
+        <div id="stars"><span id="star-bad" class="star">★</span><span id="star-good" class="star">★</span></div>
+        <div class="title">FNaH</div>
+        <button class="menu-btn" onclick="newGame()">New Game</button>
+        <button id="btn-continue" class="menu-btn" style="opacity:0.2; pointer-events:none;" onclick="continueGame()">Continue</button>
+        <button class="menu-btn" onclick="openMenu('night6-menu')">Night 6</button>
+        <button class="menu-btn" onclick="openMenu('custom-night')">Custom Night</button>
+        <button class="menu-btn" style="color:yellow" onclick="openMenu('cheat-menu')">Cheats</button>
+        <div class="version-label">v1.00</div>
+    </div>
+    <div id="night6-menu" class="sub-menu"><div class="title">NIGHT 6</div><button class="menu-btn" onclick="startNight(6)">START NIGHT</button><button class="menu-btn" onclick="openMenu('main-menu')">BACK</button></div>
+    <div id="custom-night" class="sub-menu">
+        <div class="title">CUSTOM NIGHT</div>
+        <div class="mugshot-row"><div class="mug-wrap"><div class="bear brownie-char"></div></div><div>Brownie: <input type="number" id="ai-f" value="0" min="0" max="20" onchange="checkMax(this)" style="width:50px; background:#222; color:#fff; border:1px solid #fff;"></div></div>
+        <div class="mugshot-row"><div class="mug-wrap"><div class="bear helpy"></div></div><div>Helpy: <input type="number" id="ai-h" value="0" min="0" max="20" onchange="checkMax(this)" style="width:50px; background:#222; color:#fff; border:1px solid #fff;"></div></div>
+        <div class="mugshot-row"><div class="mug-wrap"><div class="bonbon"></div></div><div>BonBon: <input type="number" id="ai-b" value="0" min="0" max="20" onchange="checkMax(this)" style="width:50px; background:#222; color:#fff; border:1px solid #fff;"></div></div>
+        <button class="menu-btn" style="margin-top:20px" onclick="startCustom()">START</button><button class="menu-btn" onclick="openMenu('main-menu')">BACK</button>
+    </div>
+    <div id="cheat-menu" class="sub-menu"><div class="title" style="color:yellow">CHEATS</div><button class="menu-btn" onclick="toggleCheat('infPower')">Unlimited Power: <span id="ch-pwr">OFF</span></button><button class="menu-btn" onclick="toggleCheat('fastNight')">Fast Nights: <span id="ch-time">OFF</span></button><button class="menu-btn" onclick="toggleCheat('radar')">Radar Map: <span id="ch-radar">OFF</span></button><button class="menu-btn" onclick="openMenu('main-menu')">BACK</button></div>
+    <div id="game-view" style="display:none;">
+        <div id="flashlight-overlay"></div>
+        <div id="mask-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); border:18vh solid #000; display:none; pointer-events:none; z-index:180;"></div>
+        <div id="office">
+            <div id="vent-area" style="position:absolute; left:20vw; bottom:30vh; width:18vw; height:25vh; background:#050505; border:4px solid #333; display:flex; align-items:center; justify-content:center;"><div id="bonbon-vent" class="bonbon" style="display:none;"><div class="bonbon-body"></div></div></div>
+            <div id="desk" style="position:absolute; left:85vw; bottom:40px; width:50vw; height:25vh; background:#2b1a0a; border-top:8px solid #1a0d00; z-index:30;"><div style="position:absolute; left:15%; bottom:20px; width:80px; height:50px; background:#111; border:2px solid #0a0; color:#0a0; text-align:center; line-height:50px; font-size:10px; cursor:pointer;" onclick="toggleCam()">MONITOR</div><div style="position:absolute; right:15%; bottom:20px; width:70px; height:70px; background:#331a00; border-radius:50%; cursor:pointer;" onclick="toggleMask()"></div></div>
+            <div id="hallway-area" style="position:absolute; left:165vw; width:35vw; height:75vh; background:#000; border:8px solid #222; display:flex; align-items:center; justify-content:center;"><div id="brownie-hall" class="bear brownie-char" style="display:none;"><div class="body"></div></div><div id="helpy-hall" class="bear helpy" style="display:none;"><div class="body"></div></div><div id="door-sprite" style="position:absolute; top:-100%; left:0; width:100%; height:100%; background:#111; border-bottom:15px solid red; transition:0.4s; z-index:25;"></div></div>
+        </div>
+        <button id="save-btn" onclick="saveAndExit()">SAVE & EXIT</button>
+        <div id="cam-overlay">
+            <div style="position:absolute; top:20px; left:20px; color:#0a0; font-size:1.5rem; z-index:410;">CAM <span id="cam-id-display">1</span></div>
+            <div id="cam-view-screen" style="width:100%; height:100%; display:flex; justify-content:center; align-items:center;"><div id="brownie-cam" class="bear brownie-char" style="display:none;"><div class="body"></div></div><div id="helpy-cam" class="bear helpy" style="display:none; margin:0 30px;"><div class="body"></div></div><div id="bonbon-cam" class="bonbon" style="display:none;"><div class="bonbon-body"></div></div></div>
+            <div id="map">
+                <div class="map-node active" id="node1" style="top:10px; left:85px;" onclick="setCam(1)">CAM 1</div>
+                <div class="map-node" id="node2" style="top:50px; left:10px;" onclick="setCam(2)">CAM 2</div>
+                <div class="map-node" id="node3" style="top:50px; left:160px;" onclick="setCam(3)">CAM 3</div>
+                <div class="map-node" id="node4" style="top:100px; left:40px;" onclick="setCam(4)">CAM 4</div>
+                <div class="map-node" id="node5" style="top:100px; left:130px;" onclick="setCam(5)">CAM 5</div>
+                <div class="map-node" id="node6" style="top:150px; left:85px;" onclick="setCam(6)">CAM 6</div>
+                <div class="map-node" id="node7" style="top:190px; left:10px;" onclick="setCam(7)">CAM 7</div>
+                <div class="map-node" id="node8" style="top:190px; left:160px;" onclick="setCam(8)">CAM 8</div>
+                <div class="you-node" style="bottom:10px; left:85px;">YOU</div>
+            </div>
+            <button onclick="toggleCam()" style="position:absolute; bottom:20px; left:20px; padding:15px; background:#000; border:1px solid #0a0; color:#0a0; z-index:510;">EXIT</button>
+        </div>
+        <div style="position:fixed; bottom:15px; width:100%; display:flex; justify-content:center; gap:15px; z-index:250;"><button onclick="toggleFlash()" style="width:100px; height:40px; background:#222; border: 1px solid #fff; color:#fff;">LIGHT</button><button onclick="toggleDoor()" style="width:100px; height:40px; background:#222; border: 1px solid #f00; color:#fff;">DOOR</button></div>
+    </div>
+    <div id="jumpscare-container"></div>
+</div>
+
+<script>
+    let currentNight = 1, power, camOpen, maskOn, doorClosed, flashOn, hour, gameActive, currentCam = 1;
+    let rooms = { helpy: 1, brownie: 1, bonbon: 1 }, ai = { helpy: 0, brownie: 0, bonbon: 0 };
+    let threatTimer = null, clockInterval;
+    let cheats = { infPower: false, fastNight: false, radar: false };
+    let is20Mode = false, isCustom = false, playerRPSWins = 0, helpyRPSWins = 0;
+    let miniActive = false, playerX = 100, playerY = 100, miniGoal = 0, miniStep = 0, miniDir = null, miniTime = 120, springValue = 0, lastActionTime = 0, currentMove = null, lastMove = null, keys = {}, miniKids = [];
+    let isHideSeek = false, hideTime = 30, seekTime = 15, isHidden = false;
+
+    function saveAndExit() { localStorage.setItem('fnah_save', currentNight); gameActive = false; clearInterval(clockInterval); checkSave(); openMenu('main-menu'); }
+    function checkSave() { let s = localStorage.getItem('fnah_save'); if(s) { let b = document.getElementById('btn-continue'); b.style.opacity = "1"; b.style.pointerEvents = "auto"; b.innerText = "Continue (Night " + s + ")"; } if(localStorage.getItem('ending_bad')) document.getElementById('star-bad').classList.add('filled'); if(localStorage.getItem('ending_good')) document.getElementById('star-good').classList.add('filled'); }
+    function continueGame() { let s = localStorage.getItem('fnah_save'); if(s) { currentNight = parseInt(s); isCustom = false; is20Mode = false; startMainAI(); } }
+    function checkMax(el) { if(el.value > 20) el.value = 20; }
+    function openMenu(id) { document.querySelectorAll('.menu-screen, .sub-menu, #game-view, #minigame-container').forEach(m => m.style.display = 'none'); document.getElementById(id).style.display = 'flex'; document.getElementById('hud').style.display = 'none'; document.getElementById('night-display').style.display = 'none'; }
+    function toggleCheat(c) { cheats[c] = !cheats[c]; document.getElementById('ch-pwr').innerText = cheats.infPower ? "ON" : "OFF"; document.getElementById('ch-time').innerText = cheats.fastNight ? "ON" : "OFF"; document.getElementById('ch-radar').innerText = cheats.radar ? "ON" : "OFF"; }
+    function setCam(n) { currentCam = n; document.getElementById('cam-id-display').innerText = n; document.querySelectorAll('.map-node').forEach(node => node.classList.remove('active')); document.getElementById('node' + n).classList.add('active'); updateCamGraphics(); }
+    function startNight(n) { is20Mode = false; isCustom = false; currentNight = n; startMainAI(); }
+    function newGame() { is20Mode = false; isCustom = false; currentNight = 1; localStorage.removeItem('fnah_save'); checkSave(); startMainAI(); }
+    function startCustom() { ai = { brownie: parseInt(document.getElementById('ai-f').value), helpy: parseInt(document.getElementById('ai-h').value), bonbon: parseInt(document.getElementById('ai-b').value) }; is20Mode = (ai.brownie === 20 && ai.helpy === 20 && ai.bonbon === 20); isCustom = true; startGame(); }
+    function resetOfficeSystems() { camOpen = false; maskOn = false; doorClosed = false; flashOn = false; document.getElementById('cam-overlay').style.display = 'none'; document.getElementById('mask-overlay').style.display = 'none'; document.getElementById('door-sprite').style.top = '-100%'; document.getElementById('flashlight-overlay').style.display = 'none'; }
+    function toggleCam() { if(maskOn) return; camOpen = !camOpen; if(camOpen) flashOn = false; document.getElementById('cam-overlay').style.display = camOpen ? 'block' : 'none'; updateCamGraphics(); }
+    function toggleMask() { if(camOpen) return; maskOn = !maskOn; if(maskOn) flashOn = false; document.getElementById('mask-overlay').style.display = maskOn ? 'block' : 'none'; }
+    function toggleDoor() { doorClosed = !doorClosed; document.getElementById('door-sprite').style.top = doorClosed ? '0' : '-100%'; }
+    function toggleFlash() { if(maskOn || camOpen) return; flashOn = !flashOn; document.getElementById('flashlight-overlay').style.display = flashOn ? 'block' : 'none'; }
+    function updateCamGraphics() { document.getElementById('brownie-cam').style.display = (rooms.brownie === currentCam) ? 'block' : 'none'; document.getElementById('helpy-cam').style.display = (rooms.helpy === currentCam) ? 'block' : 'none'; document.getElementById('bonbon-cam').style.display = (rooms.bonbon === currentCam) ? 'block' : 'none'; }
+    function startGame() { if(!isCustom) localStorage.setItem('fnah_save', currentNight); resetOfficeSystems(); gameActive = true; power = 100; hour = 0; rooms = {helpy:1, brownie:1, bonbon:1}; openMenu('game-view'); document.getElementById('game-view').style.display = 'block'; document.getElementById('hud').style.display = 'flex'; document.getElementById('night-display').style.display = 'block'; document.getElementById('night-display').innerText = isCustom ? "CUSTOM NIGHT" : "NIGHT " + currentNight; document.getElementById('time-val').innerText = '12'; setCam(1); if(clockInterval) clearInterval(clockInterval); clockInterval = setInterval(() => { if(!gameActive) return; hour++; if(hour < 6) document.getElementById('time-val').innerText = hour; else endNight(); }, cheats.fastNight ? 5000 : 45000); }
+    function endNight() { gameActive = false; clearInterval(clockInterval); document.getElementById('time-val').innerText = "5"; setTimeout(() => { document.getElementById('win-screen').style.display = 'flex'; setTimeout(() => { document.getElementById('win-screen').style.display = 'none'; if(is20Mode) startSecretMinigame(); else if(currentNight === 4) startRPSMinigame(); else if(currentNight === 5) startTagMinigame(); else startMinigame(); }, 3000); }, 2000); }
+    function triggerScare(killer) { resetOfficeSystems(); gameActive = false; clearInterval(clockInterval); let c = document.getElementById('jumpscare-container'); c.innerHTML = ''; let h = document.createElement('div'); h.className = "bear " + (killer === 'brownie' ? 'brownie-char' : (killer === 'helpy' ? 'helpy' : 'bonbon')); h.classList.add('scare-active'); c.appendChild(h); c.style.display = 'flex'; setTimeout(() => { c.style.display = 'none'; openMenu('main-menu'); }, 3000); }
+    setInterval(() => { if(!gameActive) return; if(!cheats.infPower) power -= (0.1 + (camOpen?0.25:0) + (doorClosed?0.45:0) + (flashOn?0.3:0)); document.getElementById('pwr-val').innerText = Math.max(0, Math.floor(power)); if(power <= 0) triggerScare('helpy'); let eH = (currentNight === 1 && hour < 2) ? 0 : ai.helpy, eB = (currentNight === 1 && hour < 2) ? 0 : ai.bonbon, eBr = ai.brownie; if(Math.random()*20 < eBr) rooms.brownie = (rooms.brownie < 8) ? (rooms.brownie===1?2:8) : 8; if(Math.random()*20 < eH) rooms.helpy = (rooms.helpy < 11) ? (rooms.helpy===1?3:11) : 11; if(Math.random()*20 < eB) rooms.bonbon = (rooms.bonbon < 10) ? (rooms.bonbon===1?3:10) : 10; document.getElementById('brownie-hall').style.display = (rooms.brownie === 8 && flashOn) ? 'block' : 'none'; document.getElementById('helpy-hall').style.display = (rooms.helpy === 11 && flashOn) ? 'block' : 'none'; document.getElementById('bonbon-vent').style.display = (rooms.bonbon === 10 && flashOn) ? 'block' : 'none'; if(rooms.brownie === 8 && flashOn) rooms.brownie = 1; if(rooms.helpy === 11 && doorClosed) rooms.helpy = 1; if(rooms.bonbon === 10 && maskOn) rooms.bonbon = 1; if(rooms.brownie === 8 && doorClosed) rooms.brownie = 1; if(rooms.brownie === 8 && !flashOn && !doorClosed) { if(!threatTimer) threatTimer = setTimeout(() => { if(rooms.brownie===8 && !flashOn && !doorClosed) triggerScare('brownie'); }, 10000); } else if(rooms.helpy === 11 && !doorClosed && !camOpen) { if(!threatTimer) threatTimer = setTimeout(() => { if(rooms.helpy===11 && !doorClosed) triggerScare('helpy'); }, 4000); } else if(rooms.bonbon === 10 && !maskOn && !camOpen) { if(!threatTimer) threatTimer = setTimeout(() => { if(rooms.bonbon===10 && !maskOn) triggerScare('bonbon'); }, 4000); } else { clearTimeout(threatTimer); threatTimer = null; } updateCamGraphics(); }, 1500);
+    function startMainAI() { const b = { 1:{helpy:2,bonbon:1,brownie:0}, 2:{helpy:4,bonbon:2,brownie:1}, 3:{helpy:6,bonbon:4,brownie:2}, 4:{helpy:8,bonbon:6,brownie:4}, 5:{helpy:10,bonbon:8,brownie:6}, 6:{helpy:13,bonbon:12,brownie:11} }; if(!isCustom) ai = b[currentNight] || b[1]; startGame(); }
+
+    function startRPSMinigame() { miniActive = true; playerRPSWins = 0; helpyRPSWins = 0; openMenu('minigame-container'); document.getElementById('minigame-container').style.display = 'block'; document.getElementById('standard-controls').style.display = 'none'; const s = document.getElementById('mini-stage'); s.innerHTML = ''; let h = document.createElement('div'); h.className = 'bear helpy'; h.style.position = 'absolute'; h.style.top = '30%'; h.style.left = '50%'; h.style.transform = 'translate(-50%, -50%) scale(2)'; h.appendChild(document.createElement('div')).className='body'; s.appendChild(h); setupRPSChoice(); updateRPSHud(); }
+    function setupRPSChoice() { const b = document.getElementById('choice-box'); b.style.display = 'flex'; b.innerHTML = `<div class="choice-btn" onclick="playRPS('rock')">Rock</div><div class="choice-btn" onclick="playRPS('paper')">Paper</div><div class="choice-btn" onclick="playRPS('scissors')">Scissors</div>`; }
+    function updateRPSHud() { document.getElementById('mini-hud').innerText = `RPS VS HELPY (EASY) | YOU: ${playerRPSWins} HELPY: ${helpyRPSWins}`; }
+    function playRPS(pM) { const m = ['rock', 'paper', 'scissors'], c = { 'rock': 'paper', 'paper': 'scissors', 'scissors': 'rock' }, l = { 'rock': 'scissors', 'paper': 'rock', 'scissors': 'paper' }; let hM = Math.random() < 0.4 ? l[pM] : m[Math.floor(Math.random() * 3)]; let rT = `YOU: ${pM.toUpperCase()} | HELPY: ${hM.toUpperCase()}`; if (pM === c[hM]) { playerRPSWins++; rT += " - ROUND WIN!"; } else if (pM === hM) { rT += " - DRAW!"; } else { helpyRPSWins++; rT += " - HELPY WINS ROUND!"; } document.getElementById('mini-hud').innerText = rT; document.getElementById('choice-box').style.display = 'none'; setTimeout(() => { if (playerRPSWins >= 2) finishMini(true); else if (helpyRPSWins >= 2) finishMini(false); else { updateRPSHud(); document.getElementById('choice-box').style.display = 'flex'; } }, 1500); }
+
+    function startTagMinigame() {
+        miniActive = true; miniTime = 15; playerX = window.innerWidth/2; playerY = window.innerHeight/2; isHideSeek = false;
+        openMenu('minigame-container'); document.getElementById('minigame-container').style.display = 'block'; document.getElementById('standard-controls').style.display = 'grid';
+        const s = document.getElementById('mini-stage'); s.innerHTML = ''; document.getElementById('mini-hud').innerText = "TAG! SURVIVE 15 SECONDS!";
+        let p = document.createElement('div'); p.id = 'mini-player'; p.className = 'pixel-player'; p.style.background = '#888'; p.style.border = '2px solid #000'; s.appendChild(p);
+        miniKids = [{ el: spawnItem('kid', 50, 50), x: 50, y: 50, speed: 2.5 }, { el: spawnItem('kid', window.innerWidth-100, 50), x: window.innerWidth-100, y: 50, speed: 2.1 }, { el: spawnItem('kid', window.innerWidth-100, window.innerHeight-100), x: window.innerWidth-100, y: window.innerHeight-100, speed: 3.2 }];
+        miniKids[0].el.style.background = "#ffccff"; miniKids[1].el.style.background = "#4d2600"; miniKids[2].el.style.background = "#4169E1";
+        let tT = setInterval(() => { if(!miniActive || isHideSeek) { clearInterval(tT); return; } miniTime--; document.getElementById('mini-hud').innerText = `TAG! SURVIVE! TIME: ${miniTime}s`; if(miniTime <= 0) { clearInterval(tT); finishMini(true); } }, 1000);
+        requestAnimationFrame(miniLoop);
+    }
+
+    function startHideSeek() {
+        isHideSeek = true; hideTime = 30; seekTime = 15; isHidden = false; miniKids.forEach(k => k.el.style.opacity = "0.2");
+        const s = document.getElementById('mini-stage');
+        for(let i=0; i<3; i++) { let spot = document.createElement('div'); spot.className = 'hiding-spot'; spot.style.left = (100 + i*250) + 'px'; spot.style.top = '70%'; spot.innerText = "HIDE HERE"; spot.onclick = () => { if(hideTime > 0) isHidden = true; }; s.appendChild(spot); }
+        let hT = setInterval(() => {
+            if(!miniActive) { clearInterval(hT); return; }
+            if(hideTime > 0) {
+                hideTime--; document.getElementById('mini-hud').innerText = `HIDE! ${hideTime}s LEFT. (Find a spot!)`;
+                if(hideTime <= 0) { document.getElementById('mini-hud').innerText = "THEY ARE LOOKING..."; }
+            } else {
+                seekTime--; document.getElementById('mini-hud').innerText = `THEY ARE LOOKING... ${seekTime}s`;
+                miniKids.forEach(k => { k.el.style.opacity = "1"; k.x += (playerX - k.x)*0.05; k.y += (playerY - k.y)*0.05; k.el.style.left = k.x+'px'; k.el.style.top = k.y+'px'; });
+                if(seekTime <= 0) { clearInterval(hT); finishMini(true); }
+                let caught = false; miniKids.forEach(k => { if(Math.abs(playerX-k.x)<40 && Math.abs(playerY-k.y)<40 && !isHidden) caught = true; });
+                if(caught) { clearInterval(hT); document.getElementById('mini-hud').innerText = "FOUND YOU!"; setTimeout(() => { currentNight = 5; startMainAI(); }, 2000); }
+            }
+        }, 1000);
+    }
+
+    function miniLoop() {
+        if(!miniActive) return;
+        if(currentNight === 3) { springValue = Math.max(0, springValue - 0.25); let iM = Date.now() - lastActionTime; if(iM > 20000) springFail("IDLE FOR 20s!"); let f = (iM > 4000 ? Math.max(springValue, ((iM-4000)/16000)*100) : springValue); document.getElementById('spring-bar').style.width = f + "%"; if(f >= 100) springFail("SPRINGLOCK FAILURE!"); } 
+        else {
+            let s = (currentNight === 5) ? 6 : 4;
+            if(miniDir === 'up' || keys['ArrowUp']) playerY -= s; if(miniDir === 'down' || keys['ArrowDown']) playerY += s; if(miniDir === 'left' || keys['ArrowLeft']) playerX -= s; if(miniDir === 'right' || keys['ArrowRight']) playerX += s; 
+            playerX = Math.max(5, Math.min(playerX, window.innerWidth-50)); playerY = Math.max(50, Math.min(playerY, window.innerHeight-50)); 
+            let p = document.getElementById('mini-player'); if(p) { p.style.left = playerX + 'px'; p.style.top = playerY + 'px'; if(isHidden) p.style.opacity = "0.3"; else p.style.opacity = "1"; }
+            if(currentNight === 5 && !isHideSeek) { miniKids.forEach(k => { let dx = playerX - k.x, dy = playerY - k.y, dist = Math.sqrt(dx*dx + dy*dy); if(dist > 0) { k.x += (dx/dist)*k.speed; k.y += (dy/dist)*k.speed; } k.el.style.left = k.x + 'px'; k.el.style.top = k.y + 'px'; if(dist < 35) startHideSeek(); }); } 
+            else if (currentNight === 2) { miniKids.forEach(k => { k.x += k.vx; k.y += k.vy; if (k.x < 5 || k.x > window.innerWidth-50) k.vx *= -1; if (k.y < 50 || k.y > window.innerHeight-50) k.vy *= -1; k.el.style.left = k.x + 'px'; k.el.style.top = k.y + 'px'; }); }
+            checkCollision();
+        } requestAnimationFrame(miniLoop);
+    }
+
+    function fredPerf(m) { if (!miniActive || currentMove) return; if (lastMove && m === lastMove) { springFail("REPEATED!"); return; } currentMove = m; lastMove = m; lastActionTime = Date.now(); springValue += 12; document.getElementById('perf-text').innerText = `*${m}*`; let d = m === 'SING' ? 10000 : (m === 'DANCE' ? 5000 : 2000); setTimeout(() => { currentMove = null; document.getElementById('perf-text').innerText = ""; }, d); }
+    function springFail(r) { miniActive = false; document.getElementById('mini-hud').innerText = r; setTimeout(finishMini, 2000, false); }
+    function spawnItem(t, x, y, tx="", id="") { let el = document.createElement('div'); el.className = t === 'kid' ? 'pixel-kid' : 'pixel-item'; if(id) el.id = id; el.style.left = x + 'px'; el.style.top = y + 'px'; if(tx) el.innerText = tx; document.getElementById('mini-stage').appendChild(el); return el; }
+    function checkCollision() { if(currentNight === 5) return; const kids = document.querySelectorAll('.pixel-kid'); kids.forEach(k => { let kx = parseInt(k.style.left), ky = parseInt(k.style.top); if(Math.abs(playerX-kx)<40 && Math.abs(playerY-ky)<40) { if(currentNight === 1) { k.remove(); miniGoal++; if(miniGoal >= 2) finishMini(true); } if(currentNight === 2 && miniStep === 3) { miniGoal++; resetIngredients(); } } }); }
+    function miniMove(d) { miniDir = d; }
+    function stopMove() { miniDir = null; }
+    function finishMini(s) { miniActive = false; document.getElementById('choice-box').style.display = 'none'; if (s) { if (currentNight === 5 || is20Mode) openMenu('main-menu'); else { currentNight++; localStorage.setItem('fnah_save', currentNight); startMainAI(); } } else startMainAI(); }
+    function startSecretMinigame() { miniActive = true; openMenu('minigame-container'); document.getElementById('minigame-container').style.display = 'block'; document.getElementById('standard-controls').style.display = 'none'; document.getElementById('choice-box').style.display = 'flex'; document.getElementById('choice-box').innerHTML = `<div class="choice-btn" onclick="triggerEnding('kill')">Kill</div><div class="choice-btn" onclick="triggerEnding('spare')">Spare</div>`; const s = document.getElementById('mini-stage'); s.innerHTML = ''; document.getElementById('mini-hud').innerText = "FINAL DECISION"; let a = document.createElement('div'); a.className = 'pixel-player'; a.style.background = '#800080'; a.style.left = '50%'; a.style.top = '35%'; a.style.transform = 'translateX(-50%)'; s.appendChild(a); }
+    function triggerEnding(t) { document.getElementById('choice-box').style.display = 'none'; if(t === 'kill') { localStorage.setItem('ending_bad', 'true'); document.getElementById('mini-hud').innerText = "BAD ENDING"; } else { localStorage.setItem('ending_good', 'true'); document.getElementById('mini-hud').innerText = "GOOD ENDING"; } setTimeout(() => { finishMini(true); checkSave(); }, 3000); }
+    function startMinigame() { miniActive = true; openMenu('minigame-container'); document.getElementById('minigame-container').style.display = 'block'; document.getElementById('standard-controls').style.display = 'grid'; document.getElementById('n3-ui').style.display = 'none'; const s = document.getElementById('mini-stage'); s.innerHTML = ''; playerX = 50; playerY = window.innerHeight/2; miniGoal = 0; miniStep = 0; miniKids = []; springValue = 0; lastActionTime = Date.now(); currentMove = null; lastMove = null; if(currentNight === 1) { document.getElementById('mini-hud').innerText = "BONBON: Feed 2 kids!"; for(let i=0; i<2; i++) spawnItem('kid', 200 + (i*150), window.innerHeight/2); let p = document.createElement('div'); p.id = 'mini-player'; p.className = 'pixel-player'; p.style.background = '#4169E1'; s.appendChild(p); } else if(currentNight === 2) { miniTime = 120; document.getElementById('mini-hud').innerText = "BROWNIE: Cook!"; spawnItem('item', 250, 100, "CHOC", "choc"); spawnItem('item', 100, 200, "BUN", "bun"); spawnItem('item', 300, 200, "OVEN", "oven"); for(let i=0; i<6; i++) { let kx = Math.random()*(window.innerWidth-100)+50, ky = Math.random()*(window.innerHeight-150)+75; miniKids.push({ el: spawnItem('kid', kx, ky), x: kx, y: ky, vx: (Math.random()-0.5)*4, vy: (Math.random()-0.5)*4 }); } let p = document.createElement('div'); p.id = 'mini-player'; p.className = 'pixel-player'; p.style.background = '#4d2600'; s.appendChild(p); } else if(currentNight === 3) { miniTime = 60; document.getElementById('standard-controls').style.display = 'none'; document.getElementById('n3-ui').style.display = 'block'; for(let i=0; i<5; i++) spawnItem('kid', 50 + (i*120), window.innerHeight - 80); let w = document.createElement('div'); w.style.position = "absolute"; w.style.top = "40%"; w.style.left = "50%"; w.style.transform = "translate(-50%, -50%)"; let f = document.createElement('div'); f.className = 'fredbear'; f.innerHTML = '<div class="fredbear-hat"></div><div id="perf-text"></div>'; w.appendChild(f); w.appendChild(document.createElement('div')).className = 'fredbear-body'; s.appendChild(w); } requestAnimationFrame(miniLoop); }
+
+    let touchStartX = 0, officeX = 0;
+    window.addEventListener('touchstart', e => touchStartX = e.touches[0].clientX);
+    window.addEventListener('touchmove', e => { if (gameActive && !camOpen && !miniActive) { let dx = e.touches[0].clientX - touchStartX; officeX += dx; let limit = -(window.innerWidth * 1.2); if (officeX > 0) officeX = 0; if (officeX < limit) officeX = limit; document.getElementById('office').style.transform = `translateX(${officeX}px)`; touchStartX = e.touches[0].clientX; } });
+</script>
+</body>
+</html>
